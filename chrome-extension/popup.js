@@ -129,7 +129,7 @@ const T = {
     conversions: 'Conversions',
     rateLabel: 'Conversion, %',
     phVisitors: '10,000', phConvA: '500', phConvB: '560', phRateA: '5', phRateB: '5.6',
-    reset: 'Reset',
+    reset: 'Clear',
     enterNumbers: 'enter the numbers',
     forComparison: 'for comparison',
     tooMany: 'more conversions than visitors',
