@@ -55,21 +55,146 @@ function compare(a, b, zc) {
   };
 }
 
+/* ────────────────────────── языки ────────────────────────── */
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+const T = {
+  ru: {
+    code: 'RU', locale: 'ru-RU', gsep: ' ', dsep: ',',
+    title: 'Доверительный интервал',
+    docTitle: 'Доверительный интервал конверсии',
+    confAria: 'Уровень доверия',
+    langAria: 'Язык',
+    themeToDark: 'Переключить на тёмную тему',
+    themeToLight: 'Переключить на светлую тему',
+    sample: n => 'Выборка ' + n,
+    visitors: 'Посетители',
+    conversions: 'Конверсии',
+    rateLabel: 'Конверсия, %',
+    phVisitors: '10 000', phConvA: '500', phConvB: '560', phRateA: '5', phRateB: '5,6',
+    reset: 'Сбросить',
+    enterNumbers: 'введите числа',
+    forComparison: 'для сравнения',
+    tooMany: 'конверсий больше посетителей',
+    ci: (cl, lo, hi) => `ДИ ${cl}%: <b>${lo} — ${hi}</b>`,
+    idleMain: 'Заполните выборку A',
+    idleSub: 'интервал посчитается сразу, вторая выборка — по желанию',
+    addMain: 'Добавьте вторую выборку',
+    addSub: 'чтобы сравнить конверсии',
+    notSig: 'не значимо',
+    pp: 'п.п.', rel: 'отн.',
+    verdictSub: (d, rel, cl, lo, hi) => `${d}${rel} · ДИ ${cl}%: от ${lo} до ${hi}`,
+    distCap: cl => `Распределение конверсии · ДИ ${cl}%`,
+    distAria: 'Распределения конверсии с доверительными интервалами',
+    distEmpty: 'здесь появится распределение',
+    diffCap: 'Разница B − A, п.п.',
+    diffAria: 'Распределение разницы конверсий',
+    diffEmpty: 'появится, когда заполните обе выборки',
+    interval: 'интервал',
+    inside: 'внутри интервала',
+    outside: 'вне интервала',
+    warn: 'мало наблюдений — оценка приблизительная',
+    warnAria: 'Что значит «мало наблюдений»',
+    warnHint: (name, k, fail) =>
+      '<p><b>Что значит «мало наблюдений»</b></p>'
+      + '<p>Интервал и p-value считаются по нормальному приближению. Оно честно работает, когда в каждой '
+      + 'выборке набралось <b>хотя бы 5 конверсий и хотя бы 5 посетителей без конверсии</b> (надёжнее — от 10). '
+      + 'Дело не в самом трафике: если конверсия редкая, то и при 100 000 посетителей конверсий может быть мало.</p>'
+      + (name ? `<p>Сейчас узкое место — выборка <b>${name}</b>: ${k} ${plural(k, fail
+          ? ['посетитель без конверсии', 'посетителя без конверсии', 'посетителей без конверсии']
+          : ['конверсия', 'конверсии', 'конверсий'])}.</p>` : '')
+      + '<p>Границы интервала и p-value в этой зоне смещены, читайте их как грубую прикидку. '
+      + 'Надёжный ответ даст либо больше данных, либо точный тест Фишера.</p>',
+    pAria: 'Что такое p-value',
+    pHint: (pStr, chance, cl, alpha) =>
+      '<p><b>Что такое p-value</b></p>'
+      + '<p>Это вероятность получить такую же или ещё большую разницу <b>случайно</b>, '
+      + 'если на самом деле конверсии одинаковые.</p>'
+      + `<p>Сейчас ${pStr}: даже при полном отсутствии разницы примерно в <b>${chance} случаях из 100</b> `
+      + 'выборки разошлись бы не меньше, чем у вас.</p>'
+      + `<p>Чем меньше p, тем хуже случайность объясняет увиденное. Порог задаёт уровень доверия: при ${cl}% `
+      + `разницу считают значимой, если <b>p < ${alpha}</b>.</p>`
+  },
+  en: {
+    code: 'EN', locale: 'en-US', gsep: ',', dsep: '.',
+    title: 'Confidence interval',
+    docTitle: 'Conversion confidence interval',
+    confAria: 'Confidence level',
+    langAria: 'Language',
+    themeToDark: 'Switch to dark theme',
+    themeToLight: 'Switch to light theme',
+    sample: n => 'Sample ' + n,
+    visitors: 'Visitors',
+    conversions: 'Conversions',
+    rateLabel: 'Conversion, %',
+    phVisitors: '10,000', phConvA: '500', phConvB: '560', phRateA: '5', phRateB: '5.6',
+    reset: 'Reset',
+    enterNumbers: 'enter the numbers',
+    forComparison: 'for comparison',
+    tooMany: 'more conversions than visitors',
+    ci: (cl, lo, hi) => `${cl}% CI: <b>${lo} — ${hi}</b>`,
+    idleMain: 'Fill in sample A',
+    idleSub: 'the interval is computed instantly, the second sample is optional',
+    addMain: 'Add a second sample',
+    addSub: 'to compare the conversion rates',
+    notSig: 'not significant',
+    pp: 'pp', rel: 'rel.',
+    verdictSub: (d, rel, cl, lo, hi) => `${d}${rel} · ${cl}% CI: from ${lo} to ${hi}`,
+    distCap: cl => `Conversion distribution · ${cl}% CI`,
+    distAria: 'Conversion distributions with confidence intervals',
+    distEmpty: 'the distribution will appear here',
+    diffCap: 'Difference B − A, pp',
+    diffAria: 'Distribution of the difference',
+    diffEmpty: 'appears once both samples are filled in',
+    interval: 'interval',
+    inside: 'inside the interval',
+    outside: 'outside the interval',
+    warn: 'few observations — the estimate is rough',
+    warnAria: 'What “few observations” means',
+    warnHint: (name, k, fail) =>
+      '<p><b>What “few observations” means</b></p>'
+      + '<p>The interval and the p-value rely on the normal approximation. It holds up once each sample has '
+      + '<b>at least 5 conversions and at least 5 visitors without a conversion</b> (10 is safer). '
+      + 'Traffic alone does not fix it: with a rare conversion even 100,000 visitors can yield too few conversions.</p>'
+      + (name ? `<p>The bottleneck right now is sample <b>${name}</b>: ${k} ${fail
+          ? (k === 1 ? 'visitor without a conversion' : 'visitors without a conversion')
+          : (k === 1 ? 'conversion' : 'conversions')}.</p>` : '')
+      + '<p>In this zone the interval bounds and the p-value are biased — read them as a rough estimate. '
+      + 'A reliable answer needs more data or Fisher’s exact test.</p>',
+    pAria: 'What a p-value is',
+    pHint: (pStr, chance, cl, alpha) =>
+      '<p><b>What a p-value is</b></p>'
+      + '<p>It is the probability of seeing the same or an even larger difference <b>by chance</b>, '
+      + 'when the two conversion rates are in fact equal.</p>'
+      + `<p>Right now ${pStr}: even with no real difference, in about <b>${chance} cases out of 100</b> `
+      + 'the samples would drift apart at least as much as yours did.</p>'
+      + `<p>The smaller the p, the worse chance explains what you see. The threshold comes from the confidence `
+      + `level: at ${cl}% a difference counts as significant when <b>p < ${alpha}</b>.</p>`
+  }
+};
+
+// по умолчанию — язык системы, дальше запоминаем выбор
+let lang = localStorage.getItem('lang')
+  || ((navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+if (!T[lang]) lang = 'en';
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
 /* ────────────────────────── формат ────────────────────────── */
 
-const ru = (v, d) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = (v, d = 2) => ru(v * 100, d) + '%';
-const ppn = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + ru(Math.abs(v) * 100, d);
-const pp = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + ru(Math.abs(v) * 100, d) + ' п.п.';
-const pval = p => p < 0.001 ? 'p < 0,001' : 'p = ' + ru(p, 3);
-const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const nf = (v, d) => v.toLocaleString(T[lang].locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 2) => nf(v * 100, d) + '%';
+const ppn = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) * 100, d);
+const pp = (v, d = 2) => ppn(v, d) + ' ' + t('pp');
+const pval = p => p < 0.001 ? 'p < ' + nf(0.001, 3) : 'p = ' + nf(p, 3);
+const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, T[lang].gsep);
 const digits = s => (String(s).match(/\d/g) || []).join('').replace(/^0+(?=\d)/, '');
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // процент без хвостовых нулей: 5 / 5,6 / 0,125
 const fmtRate = v => {
   const x = v * 100;
-  return x.toFixed(x >= 1 ? 2 : x >= 0.1 ? 3 : 4).replace(/0+$/, '').replace(/[.,]$/, '').replace('.', ',');
+  return x.toFixed(x >= 1 ? 2 : x >= 0.1 ? 3 : 4)
+    .replace(/0+$/, '').replace(/[.,]$/, '').replace('.', T[lang].dsep);
 };
 
 // сколько знаков нужно, чтобы интервал не выглядел нулевым
@@ -77,6 +202,11 @@ function decFor(widthPp) {
   if (widthPp < 0.02) return 4;
   if (widthPp < 0.2) return 3;
   return 2;
+}
+
+function plural(n, forms) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  return forms[a > 10 && a < 20 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2];
 }
 
 /* ────────────────────────── поля ввода ────────────────────────── */
@@ -98,7 +228,7 @@ const fget = el => {
 const setInt = (el, v) => { el.value = group(String(Math.max(0, Math.round(v)))); };
 const setPct = (el, v) => { el.value = fmtRate(v); };
 
-// целое: только цифры, пробелы по разрядам, каретка на месте
+// целое: только цифры, разделитель разрядов, каретка на месте
 function onInt(e) {
   const el = e.target;
   const before = (el.value.slice(0, el.selectionStart).match(/\d/g) || []).length;
@@ -117,11 +247,12 @@ function onPct(e) {
   let out = '', sep = false, dec = 0;
   for (const ch of raw) {
     if (ch >= '0' && ch <= '9') { if (sep && dec++ >= 4) continue; out += ch; }
-    else if ((ch === ',' || ch === '.') && !sep && out !== '') { sep = true; out += ','; }
+    else if ((ch === ',' || ch === '.') && !sep && out !== '') { sep = true; out += T[lang].dsep; }
   }
   if (out !== raw) {
     el.value = out;
-    el.setSelectionRange(Math.max(0, caret - (raw.length - out.length)), Math.max(0, caret - (raw.length - out.length)));
+    const pos = Math.max(0, caret - (raw.length - out.length));
+    el.setSelectionRange(pos, pos);
   }
 }
 
@@ -172,22 +303,75 @@ let last = null;
 const themeBox = $('theme');
 const mq = matchMedia('(prefers-color-scheme: dark)');
 
-function applyTheme(t, persist) {
-  document.documentElement.dataset.theme = t;
-  if (persist) localStorage.setItem('theme', t);
-  const next = t === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему';
-  themeBox.setAttribute('aria-pressed', String(t === 'dark'));
+function applyTheme(th, persist) {
+  document.documentElement.dataset.theme = th;
+  if (persist) localStorage.setItem('theme', th);
+  const next = th === 'dark' ? t('themeToLight') : t('themeToDark');
+  themeBox.setAttribute('aria-pressed', String(th === 'dark'));
   themeBox.title = next;
   themeBox.setAttribute('aria-label', next);
 }
 
-applyTheme(localStorage.getItem('theme') || (mq.matches ? 'dark' : 'light'), false);
-// пока выбор не сделан вручную, следуем за системой
 mq.addEventListener('change', e => {
   if (!localStorage.getItem('theme')) applyTheme(e.matches ? 'dark' : 'light', false);
 });
 themeBox.addEventListener('click', () => {
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+});
+
+/* ── язык: кнопка с выпадающим списком, по умолчанию системный ── */
+const langBox = $('lang');
+
+function applyLang(code, persist) {
+  if (code) lang = code;
+  if (persist) localStorage.setItem('lang', lang);
+
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  $('title').textContent = t('title');
+  $('conf').setAttribute('aria-label', t('confAria'));
+  $('langBtn').textContent = T[lang].code;
+  $('langBtn').setAttribute('aria-label', t('langAria'));
+  for (const li of $('langPop').children) li.setAttribute('aria-selected', String(li.dataset.lang === lang));
+
+  $('nameA').textContent = t('sample', 'A');
+  $('nameB').textContent = t('sample', 'B');
+  for (const k of ['A', 'B']) {
+    $('ln' + k).textContent = t('visitors');
+    $('lx' + k).textContent = t('conversions');
+    $('lp' + k).textContent = t('rateLabel');
+    $('n' + k).placeholder = t('phVisitors');
+  }
+  $('xA').placeholder = t('phConvA');
+  $('xB').placeholder = t('phConvB');
+  $('pA').placeholder = t('phRateA');
+  $('pB').placeholder = t('phRateB');
+  $('reset').textContent = t('reset');
+  $('warnHint').setAttribute('aria-label', t('warnAria'));
+
+  // разделители разрядов и дробной части зависят от языка — перенабираем поля
+  for (const k of ['a', 'b']) {
+    for (const f of ['n', 'x']) if (S[k][f].value) S[k][f].value = group(digits(S[k][f].value));
+    const p = S[k].p;
+    if (p.value) p.value = p.value.replace(/[.,]/, T[lang].dsep);
+  }
+
+  applyTheme(document.documentElement.dataset.theme, false);
+  render();
+}
+
+$('langBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const open = langBox.classList.toggle('open');
+  $('langBtn').setAttribute('aria-expanded', String(open));
+});
+$('langPop').addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  e.stopPropagation();
+  langBox.classList.remove('open');
+  $('langBtn').setAttribute('aria-expanded', 'false');
+  applyLang(li.dataset.lang, true);
 });
 
 $('conf').addEventListener('click', e => {
@@ -208,23 +392,23 @@ $('warnHint').addEventListener('click', e => {
   const open = warnBox.classList.toggle('open');
   $('warnHint').setAttribute('aria-expanded', String(open));
 });
-document.addEventListener('click', () => {
-  warnBox.classList.remove('open');
-  $('warnHint').setAttribute('aria-expanded', 'false');
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    warnBox.classList.remove('open');
-    $('warnHint').setAttribute('aria-expanded', 'false');
-  }
-});
-
 $('vSub').addEventListener('click', e => {
   if (!e.target.closest('#pWrap')) return;
   e.stopPropagation();
   const open = $('pWrap').classList.toggle('open');
   $('pHint').setAttribute('aria-expanded', String(open));
 });
+
+const closeAll = () => {
+  warnBox.classList.remove('open');
+  $('warnHint').setAttribute('aria-expanded', 'false');
+  langBox.classList.remove('open');
+  $('langBtn').setAttribute('aria-expanded', 'false');
+  const w = $('pWrap');
+  if (w) { w.classList.remove('open'); $('pHint').setAttribute('aria-expanded', 'false'); }
+};
+document.addEventListener('click', closeAll);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 
 $('reset').addEventListener('click', () => {
   for (const k of ['a', 'b']) for (const f of ['n', 'x', 'p']) S[k][f].value = '';
@@ -283,7 +467,9 @@ function line(v0, v1, mu, sd, sx, sy, steps = 88) {
 
 function render() {
   const zc = Z[cl];
-  $('clCaption').textContent = '· ДИ ' + cl + '%';
+  $('distCap').textContent = t('distCap', cl);
+  $('dist').setAttribute('aria-label', t('distAria'));
+  $('diff').setAttribute('aria-label', t('diffAria'));
 
   const read = s => {
     const n = iget(s.n), x = iget(s.x);
@@ -302,31 +488,32 @@ function render() {
   S.a.pane.classList.toggle('idle', !A.filled);
 
   const panel = (r, s, el, empty) => {
-    if (r.bad) { el.innerHTML = 'конверсий больше посетителей'; return; }
+    if (r.bad) { el.innerHTML = esc(t('tooMany')); return; }
     if (!s) { el.innerHTML = esc(empty); return; }
     const d = decFor((s.hi - s.lo) * 100);
-    el.innerHTML = `ДИ ${cl}%: <b>${esc(pct(s.lo, d))} — ${esc(pct(s.hi, d))}</b>`;
+    el.innerHTML = t('ci', cl, esc(pct(s.lo, d)), esc(pct(s.hi, d)));
   };
-  panel(A, a, S.a.ci, 'введите числа');
-  panel(B, b, S.b.ci, bTouched ? 'введите числа' : 'для сравнения');
+  panel(A, a, S.a.ci, t('enterNumbers'));
+  panel(B, b, S.b.ci, bTouched ? t('enterNumbers') : t('forComparison'));
 
   const c = a && b ? compare(a, b, zc) : null;
   const vEl = $('verdict');
   if (!c) {
     vEl.classList.add('idle');
-    $('vMain').innerHTML = a ? 'Добавьте вторую выборку' : 'Заполните выборку A';
-    $('vSub').innerHTML = a ? 'чтобы сравнить конверсии' : 'интервал посчитается сразу, вторая выборка — по желанию';
+    $('vMain').innerHTML = esc(a ? t('addMain') : t('idleMain'));
+    $('vSub').innerHTML = esc(a ? t('addSub') : t('idleSub'));
   } else {
     vEl.classList.remove('idle');
     const dec = decFor(Math.abs(c.hi - c.lo) * 100);
     $('vMain').innerHTML = c.sig
-      ? `Конверсия <span class="${c.d > 0 ? 's-b' : 's-a'}">${c.d > 0 ? 'B' : 'A'}</span> больше`
-      : 'Разница не значима';
-    const rel = c.rel !== null ? ` (${c.rel > 0 ? '+' : '−'}${ru(Math.abs(c.rel) * 100, 1)}% отн.)` : '';
-    $('vSub').innerHTML = `${esc(pp(c.d, dec))}${esc(rel)}`
-      + ` · ДИ ${cl}%: от ${esc(ppn(c.lo, dec))} до ${esc(pp(c.hi, dec))}`
+      ? `<span class="s-a">A</span><span class="op">${c.d > 0 ? '&lt;' : '&gt;'}</span><span class="s-b">B</span>`
+      : `<span class="dim">${esc(t('notSig'))}</span>`;
+    const rel = c.rel !== null
+      ? ` (${c.rel > 0 ? '+' : '−'}${nf(Math.abs(c.rel) * 100, 1)}% ${t('rel')})`
+      : '';
+    $('vSub').innerHTML = esc(t('verdictSub', pp(c.d, dec), rel, cl, ppn(c.lo, dec), pp(c.hi, dec)))
       + ` <span class="pwrap" id="pWrap">`
-      + `<button type="button" class="pbtn" id="pHint" aria-label="Что такое p-value" aria-expanded="false">${esc(pval(c.p))}</button>`
+      + `<button type="button" class="pbtn" id="pHint" aria-label="${esc(t('pAria'))}" aria-expanded="false">${esc(pval(c.p))}</button>`
       + `<span class="hint hint-mark" aria-hidden="true">?</span>`
       + `<span class="hint-pop pop-down" role="tooltip">${pHintText(c)}</span></span>`;
   }
@@ -334,8 +521,8 @@ function render() {
   const rough = (a && a.rough) || (b && b.rough);
   $('warn').hidden = !rough;
   if (rough) {
-    $('warnText').textContent = 'мало наблюдений — оценка приблизительная';
-    $('warnPop').innerHTML = hintText(a, b);
+    $('warnText').textContent = t('warn');
+    $('warnPop').innerHTML = warnHintText(a, b);
   }
 
   const sx = drawDist(a, b);
@@ -347,40 +534,16 @@ function render() {
 }
 
 function pHintText(c) {
-  const alpha = (100 - cl) / 100;
-  const chance = Math.round(c.p * 100);
-  return '<p><b>Что такое p-value</b></p>'
-    + '<p>Это вероятность получить такую же или ещё большую разницу <b>случайно</b>, '
-    + 'если на самом деле конверсии одинаковые.</p>'
-    + `<p>Сейчас ${esc(pval(c.p))}: даже при полном отсутствии разницы примерно в <b>${chance} случаях из 100</b> `
-    + 'выборки разошлись бы не меньше, чем у вас.</p>'
-    + `<p>Чем меньше p, тем хуже случайность объясняет увиденное. Порог задаёт уровень доверия: при ${cl}% `
-    + `разницу считают значимой, если <b>p < ${esc(ru(alpha, 2))}</b>.</p>`;
-}
-
-function plural(n, forms) {
-  const a = Math.abs(n) % 100, b = a % 10;
-  return forms[a > 10 && a < 20 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2];
+  return t('pHint', esc(pval(c.p)), Math.round(c.p * 100), cl, nf((100 - cl) / 100, 2));
 }
 
 // что именно «мало» и сколько нужно — показываем на числах самой узкой выборки
-function hintText(a, b) {
+function warnHintText(a, b) {
   const worst = [['A', a], ['B', b]]
     .filter(r => r[1])
     .map(([name, s]) => ({ name, k: Math.round(Math.min(s.x, s.n - s.x)), fail: s.n - s.x < s.x }))
     .sort((p, q) => p.k - q.k)[0];
-  const what = worst
-    ? `${worst.k} ${plural(worst.k, worst.fail
-        ? ['посетитель без конверсии', 'посетителя без конверсии', 'посетителей без конверсии']
-        : ['конверсия', 'конверсии', 'конверсий'])}`
-    : '';
-  return '<p><b>Что значит «мало наблюдений»</b></p>'
-    + '<p>Интервал и p-value считаются по нормальному приближению. Оно честно работает, когда в каждой '
-    + 'выборке набралось <b>хотя бы 5 конверсий и хотя бы 5 посетителей без конверсии</b> (надёжнее — от 10). '
-    + 'Дело не в самом трафике: если конверсия редкая, то и при 100 000 посетителей конверсий может быть мало.</p>'
-    + (worst ? `<p>Сейчас узкое место — выборка <b>${worst.name}</b>: ${esc(what)}.</p>` : '')
-    + '<p>Границы интервала и p-value в этой зоне смещены, читайте их как грубую прикидку. '
-    + 'Надёжный ответ даст либо больше данных, либо точный тест Фишера.</p>';
+  return worst ? t('warnHint', worst.name, worst.k, worst.fail) : t('warnHint', null, 0, false);
 }
 
 /* ── график 1: распределения выборок и их интервалы ── */
@@ -395,7 +558,7 @@ function drawDist(a, b) {
   }).filter(Boolean);
 
   if (!list.length) {
-    dist.innerHTML = `<text x="${W / 2}" y="74" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">здесь появится распределение</text>`;
+    dist.innerHTML = `<text x="${W / 2}" y="74" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">${esc(t('distEmpty'))}</text>`;
     return scale(0, 1, padL, W - padR);
   }
 
@@ -408,12 +571,12 @@ function drawDist(a, b) {
   const maxDens = Math.max(...list.map(o => npdf(o.s.p, o.s.p, o.s.sd)));
   const sy = v => base - (v / maxDens) * (base - top);
 
-  const t = ticks(d0, d1, 4);
+  const tk = ticks(d0, d1, 4);
   let g = '';
-  for (const v of t.vals) {
+  for (const v of tk.vals) {
     const x = sx(v).toFixed(1);
     g += `<line x1="${x}" y1="${top - 2}" x2="${x}" y2="${axisY - 15}" stroke="var(--grid)" stroke-width="1"/>`;
-    g += `<text x="${x}" y="${axisY}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" font-variant-numeric="tabular-nums">${esc(pct(v, t.dec))}</text>`;
+    g += `<text x="${x}" y="${axisY}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" font-variant-numeric="tabular-nums">${esc(pct(v, tk.dec))}</text>`;
   }
   g += `<line x1="${padL - 6}" y1="${base}" x2="${W - padR + 6}" y2="${base}" stroke="var(--border)" stroke-width="1"/>`;
 
@@ -441,17 +604,16 @@ function drawDist(a, b) {
 
   dist.innerHTML = g + marks + labels +
     `<line id="cross" x1="0" y1="${top - 2}" x2="0" y2="${axisY - 15}" stroke="var(--text-secondary)" stroke-width="1" opacity="0"/>`;
-  dist.setAttribute('aria-label', list.map(o => `${o.name}: ${pct(o.s.p)}, интервал ${pct(o.s.lo)} — ${pct(o.s.hi)}`).join('; '));
+  dist.setAttribute('aria-label', list.map(o => `${o.name}: ${pct(o.s.p)}, ${t('interval')} ${pct(o.s.lo)} — ${pct(o.s.hi)}`).join('; '));
   return sx;
 }
 
 /* ── график 2: распределение разницы, ноль как опора ── */
 function drawDiff(c) {
   const W = 488, padL = 52, padR = 52, top = 6, base = 58, barY = 74, axisY = 92;
+  $('diffCap').textContent = t('diffCap');
   if (!c) {
-    $('diffCap').textContent = 'Разница B − A, п.п.';
-    diff.innerHTML = `<text x="${W / 2}" y="40" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">появится, когда заполните обе выборки</text>`;
-    diff.setAttribute('aria-label', 'Разница появится после заполнения второй выборки');
+    diff.innerHTML = `<text x="${W / 2}" y="40" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">${esc(t('diffEmpty'))}</text>`;
     return;
   }
   const sd = c.se || 1e-9;
@@ -467,12 +629,12 @@ function drawDiff(c) {
   const fill = c.sig ? `var(--fill-${win})` : 'var(--neutral-fill)';
   const fillCi = c.sig ? `var(--fill-${win}-ci)` : 'var(--neutral-fill-ci)';
 
-  const t = ticks(d0, d1, 4);
+  const tk = ticks(d0, d1, 4);
   let g = '';
-  for (const v of t.vals) {
+  for (const v of tk.vals) {
     const x = sx(v).toFixed(1);
     g += `<line x1="${x}" y1="${top - 2}" x2="${x}" y2="${barY + 7}" stroke="var(--grid)" stroke-width="1"/>`;
-    g += `<text x="${x}" y="${axisY}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" font-variant-numeric="tabular-nums">${esc(ru(v * 100, t.dec))}</text>`;
+    g += `<text x="${x}" y="${axisY}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" font-variant-numeric="tabular-nums">${esc(nf(v * 100, tk.dec))}</text>`;
   }
   g += `<line x1="${padL - 6}" y1="${base}" x2="${W - padR + 6}" y2="${base}" stroke="var(--border)" stroke-width="1"/>`;
 
@@ -494,7 +656,6 @@ function drawDiff(c) {
   m += `<text x="${(sx(c.lo) - 6).toFixed(1)}" y="${barY + 3.5}" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--text-secondary)" font-variant-numeric="tabular-nums" ${halo}>${esc(ppn(c.lo, dec))}</text>`;
   m += `<text x="${(sx(c.hi) + 6).toFixed(1)}" y="${barY + 3.5}" font-size="9.5" font-weight="600" fill="var(--text-secondary)" font-variant-numeric="tabular-nums" ${halo}>${esc(ppn(c.hi, dec))}</text>`;
   diff.innerHTML = g + m;
-  diff.setAttribute('aria-label', `Разница B − A: ${pp(c.d, dec)}, интервал ${pp(c.lo, dec)} … ${pp(c.hi, dec)}`);
 }
 
 /* ── слой наведения ── */
@@ -514,7 +675,7 @@ function paintHover() {
 
   const d = decFor((last.a.hi - last.a.lo) * 100);
   const rows = [['A', last.a], ['B', last.b]].filter(r => r[1]).map(([nm, s]) =>
-    `<div>${nm} · <i>${v >= s.lo && v <= s.hi ? 'внутри интервала' : 'вне интервала'}</i></div>`).join('');
+    `<div>${nm} · <i>${esc(v >= s.lo && v <= s.hi ? t('inside') : t('outside'))}</i></div>`).join('');
   tip.innerHTML = `<b>${esc(pct(v, d))}</b>${rows}`;
   tip.hidden = false;
 
@@ -539,6 +700,8 @@ for (const btn of $('conf').children) {
   btn.classList.toggle('on', on);
   btn.setAttribute('aria-checked', String(on));
 }
-render();
+
+applyTheme(localStorage.getItem('theme') || (mq.matches ? 'dark' : 'light'), false);
+applyLang(lang, false);
 S.a.n.focus();
 S.a.n.setSelectionRange(S.a.n.value.length, S.a.n.value.length);

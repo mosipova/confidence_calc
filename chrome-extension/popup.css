@@ -84,7 +84,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.app { padding: 10px 16px 6px; }
+.app { padding: 9px 16px 5px; }
 
 /* ── шапка ────────────────────────────────────────────────── */
 .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -107,6 +107,22 @@ body {
 }
 .icon-btn:hover { color: var(--text-primary); }
 .icon-btn svg { display: block; }
+.lang-btn { font-size: 10px; font-weight: 600; letter-spacing: .4px; padding: 5px 6px; }
+
+.lang { position: relative; }
+.lang-pop {
+  position: absolute; right: 0; top: 100%; margin: 5px 0 0; z-index: 4;
+  display: none; min-width: 104px; padding: 4px; list-style: none;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface-1); box-shadow: 0 6px 20px #00000026;
+}
+.lang.open .lang-pop { display: block; }
+.lang-pop li {
+  padding: 5px 8px; border-radius: 6px; font-size: 11.5px;
+  color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+}
+.lang-pop li:hover { background: var(--surface-2); color: var(--text-primary); }
+.lang-pop li[aria-selected="true"] { color: var(--text-primary); font-weight: 600; }
 :root[data-theme="dark"] .ic-sun { display: none; }
 :root:not([data-theme="dark"]) .ic-moon { display: none; }
 
@@ -114,7 +130,7 @@ body {
 .samples { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 .pane {
-  padding: 8px 10px 7px;
+  padding: 7px 10px 6px;
   border: 1px solid var(--border);
   border-radius: 10px;
   transition: border-color .15s;
@@ -123,13 +139,13 @@ body {
 .pane.idle .pane-name, .pane.idle label, .pane.idle .ci { color: var(--text-muted); }
 .pane.idle .dot { opacity: .35; }
 
-.pane-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.pane-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .dot-a { background: var(--series-a); }
 .dot-b { background: var(--series-b); }
 .pane-name { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); letter-spacing: .2px; }
 
-.row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
 .row label { font-size: 11.5px; color: var(--text-secondary); }
 .row input {
   font: inherit; font-size: 13px; font-variant-numeric: tabular-nums;
@@ -156,14 +172,20 @@ body {
 .verdict {
   display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap;
   text-align: center;
-  margin: 7px 0 2px; padding: 7px 10px;
+  margin: 6px 0 1px; padding: 6px 10px;
   border-radius: 10px; background: var(--surface-2);
 }
 .verdict.idle { background: transparent; }
-.v-main { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+.v-main {
+  display: flex; align-items: center; justify-content: center;
+  height: 28px; font-size: 23px; font-weight: 700; letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
 .v-main .s-a { color: var(--series-a-text); }
 .v-main .s-b { color: var(--series-b-text); }
-.verdict.idle .v-main { font-weight: 500; color: var(--text-muted); }
+.v-main .op { color: var(--text-secondary); margin: 0 7px; font-weight: 600; }
+.v-main .dim { color: var(--text-muted); font-size: 19px; font-weight: 600; letter-spacing: -0.2px; }
+.verdict.idle .v-main { font-size: 13px; font-weight: 500; color: var(--text-muted); letter-spacing: 0; }
 .v-sub { flex: 0 0 100%; height: 15px; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .v-sub i { font-style: normal; color: var(--text-muted); margin-left: 4px; }
 
@@ -182,7 +204,7 @@ body {
 .verdict.idle .v-sub { color: var(--text-muted); }
 
 /* ── графики ──────────────────────────────────────────────── */
-.chart { position: relative; margin: 4px 0 0; }
+.chart { position: relative; margin: 3px 0 0; }
 .chart figcaption { font-size: 10px; color: var(--text-muted); letter-spacing: .2px; margin: 1px 0 0; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 
