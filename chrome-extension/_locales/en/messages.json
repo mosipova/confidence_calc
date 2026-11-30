@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "A/B Test Calculator: Significance & Confidence Interval",
+    "description": "Название расширения в сторе и в браузере"
+  },
+  "appDesc": {
+    "message": "Check A/B and split test significance: conversion rate, confidence interval, lift, p-value and charts — in your toolbar.",
+    "description": "Краткое описание в карточке стора"
+  },
+  "appShort": {
+    "message": "A/B Calc",
+    "description": "Короткое имя для узких мест интерфейса"
+  }
+}

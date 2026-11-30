@@ -1,11 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Доверительный интервал конверсии",
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "short_name": "__MSG_appShort__",
   "version": "1.0.0",
-  "description": "Доверительный интервал конверсии и сравнение A/B: конверсия, интервал, p-value и графики — прямо на панели браузера.",
+  "description": "__MSG_appDesc__",
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Доверительный интервал конверсии",
+    "default_title": "__MSG_appName__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
